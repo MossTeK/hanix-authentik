@@ -50,6 +50,7 @@ in {
     systemd.services.authentik-env = {
       description = "Prepare Authentik runtime environment from SOPS secrets";
       after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
       before = [ "authentik-migrate.service" ];
       requires = [ "redis-authentik.service" ];
       serviceConfig = {
@@ -78,6 +79,7 @@ in {
       description = "Apply Authentik database migrations";
       requires = [ "authentik-env.service" "redis-authentik.service" ];
       after = [ "authentik-env.service" "redis-authentik.service" "network-online.target" ];
+      wants = [ "network-online.target" ];
       serviceConfig = {
         Type = "oneshot";
         User = "authentik";
@@ -92,6 +94,7 @@ in {
       description = "Authentik web server";
       requires = [ "authentik-migrate.service" ];
       after = [ "authentik-migrate.service" "network-online.target" ];
+      wants = [ "network-online.target" ];
       wantedBy = lib.mkForce [ ];
       serviceConfig = {
         User = "authentik";
@@ -108,6 +111,7 @@ in {
       description = "Authentik background worker";
       requires = [ "authentik-migrate.service" ];
       after = [ "authentik-migrate.service" "network-online.target" ];
+      wants = [ "network-online.target" ];
       wantedBy = lib.mkForce [ ];
       serviceConfig = {
         User = "authentik";
