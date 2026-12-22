@@ -1,7 +1,7 @@
 {
   description = "Authentik as an independent HaNix application";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/3f27227787106a335d5c3b21852ac12861963cd1";
 
   outputs = { self, nixpkgs, ... }:
     let
@@ -33,6 +33,7 @@
       };
       checks.${system}.application = pkgs.runCommand "hanix-authentik-contract" { } ''
         test -x ${package}/bin/authentik
+        test '${package.version}' = 2025.12.6
         test -f ${./authentik.nix}
         touch "$out"
       '';
