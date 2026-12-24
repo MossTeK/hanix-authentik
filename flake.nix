@@ -20,7 +20,7 @@
         capabilities = { web = true; sso = true; storage = true; vip = true; };
         module = self.nixosModules.default;
         inherit package;
-        units = [ "redis-authentik.service" "authentik-env.service" "authentik-migrate.service" "authentik-server.service" "authentik-worker.service" ];
+        units = [ "redis-authentik.service" "authentik-env.service" "authentik-migrate.service" "authentik-bootstrap-env.service" "authentik-server.service" "authentik-worker.service" ];
         mainUnit = "authentik-server.service";
         port = 9000;
         readiness = "http";
@@ -32,7 +32,7 @@
         storage = [ "/srv/hanix/apps/authentik" ];
       };
       checks.${system}.application = pkgs.runCommand "hanix-authentik-contract" { } ''
-        test -x ${package}/bin/authentik
+        test -x ${package}/bin/ak
         test '${package.version}' = 2025.12.6
         test -f ${./authentik.nix}
         touch "$out"

@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   cfg = config.services.hanix.hanixapp.authentik;
@@ -10,6 +10,8 @@ in {
     databaseHost = lib.mkOption { type = lib.types.str; };
     databasePasswordFile = lib.mkOption { type = lib.types.path; };
     secretKeyFile = lib.mkOption { type = lib.types.path; };
+    bootstrapEmailFile = lib.mkOption { type = lib.types.path; };
+    bootstrapPasswordFile = lib.mkOption { type = lib.types.path; };
     dataPath = lib.mkOption {
       type = lib.types.str;
       default = "/srv/hanix/apps/authentik";
@@ -86,8 +88,40 @@ in {
         Group = "authentik";
         WorkingDirectory = cfg.dataPath;
         EnvironmentFile = runtimeEnv;
-        ExecStart = "${cfg.package}/bin/authentik migrate";
+        ExecStart = "${cfg.package}/bin/ak migrate";
       };
+    };
+
+    systemd.services.authentik-bootstrap-env = {
+      description = "Prepare Authentik first-run administrator credentials";
+      before = [ "authentik-worker.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      path = [ pkgs.python3 ];
+      script = ''
+        email=$(cat ${cfg.bootstrapEmailFile})
+        password=$(cat ${cfg.bootstrapPasswordFile})
+        umask 0077
+        export AUTHENTIK_BOOTSTRAP_EMAIL="$email"
+        export AUTHENTIK_BOOTSTRAP_PASSWORD="$password"
+        python3 - <<'PY'
+        import os
+        from pathlib import Path
+
+        def quote(value):
+            value = value.replace("\\", "\\\\").replace('"', '\\"')
+            value = value.replace("\n", "\\n").replace("\r", "\\r")
+            return '"' + value + '"'
+
+        Path("/run/authentik/bootstrap-environment").write_text(
+            "AUTHENTIK_BOOTSTRAP_EMAIL=" + quote(os.environ["AUTHENTIK_BOOTSTRAP_EMAIL"])
+            + "\\nAUTHENTIK_BOOTSTRAP_PASSWORD="
+            + quote(os.environ["AUTHENTIK_BOOTSTRAP_PASSWORD"]) + "\\n"
+        )
+        PY
+      '';
     };
 
     systemd.services.authentik-server = {
@@ -101,7 +135,7 @@ in {
         Group = "authentik";
         WorkingDirectory = cfg.dataPath;
         EnvironmentFile = runtimeEnv;
-        ExecStart = "${cfg.package}/bin/authentik server";
+        ExecStart = "${cfg.package}/bin/ak server";
         Restart = "on-failure";
         RestartSec = "10s";
       };
@@ -109,16 +143,16 @@ in {
 
     systemd.services.authentik-worker = {
       description = "Authentik background worker";
-      requires = [ "authentik-migrate.service" ];
-      after = [ "authentik-migrate.service" "network-online.target" ];
+      requires = [ "authentik-migrate.service" "authentik-bootstrap-env.service" ];
+      after = [ "authentik-migrate.service" "authentik-bootstrap-env.service" "network-online.target" ];
       wants = [ "network-online.target" ];
       wantedBy = lib.mkForce [ ];
       serviceConfig = {
         User = "authentik";
         Group = "authentik";
         WorkingDirectory = cfg.dataPath;
-        EnvironmentFile = runtimeEnv;
-        ExecStart = "${cfg.package}/bin/authentik worker";
+        EnvironmentFile = [ runtimeEnv "/run/authentik/bootstrap-environment" ];
+        ExecStart = "${cfg.package}/bin/ak worker";
         Restart = "on-failure";
         RestartSec = "10s";
       };
