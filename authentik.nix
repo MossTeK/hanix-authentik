@@ -45,7 +45,6 @@ in {
     systemd.tmpfiles.rules = [
       "d ${cfg.dataPath} 0750 authentik authentik -"
       "d ${cfg.dataPath}/media 0750 authentik authentik -"
-      "d ${cfg.dataPath}/certs 0750 authentik authentik -"
       "d /run/authentik 0700 root root -"
     ];
 
