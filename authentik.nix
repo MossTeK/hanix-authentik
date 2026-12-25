@@ -118,8 +118,8 @@ in {
 
         Path("/run/authentik/bootstrap-environment").write_text(
             "AUTHENTIK_BOOTSTRAP_EMAIL=" + quote(os.environ["AUTHENTIK_BOOTSTRAP_EMAIL"])
-            + "\\nAUTHENTIK_BOOTSTRAP_PASSWORD="
-            + quote(os.environ["AUTHENTIK_BOOTSTRAP_PASSWORD"]) + "\\n"
+            + "\nAUTHENTIK_BOOTSTRAP_PASSWORD="
+            + quote(os.environ["AUTHENTIK_BOOTSTRAP_PASSWORD"]) + "\n"
         )
         PY
       '';
