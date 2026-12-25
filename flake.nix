@@ -8,6 +8,34 @@
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
       package = pkgs.authentik;
+      testSystem = nixpkgs.lib.nixosSystem {
+        inherit system;
+        modules = [
+          ({ lib, ... }: {
+            options.services.hanix.hanixapp.authentik = {
+              enabled = lib.mkOption { type = lib.types.bool; default = false; };
+              storage = lib.mkOption {
+                type = lib.types.listOf lib.types.str;
+                default = [ ];
+              };
+            };
+          })
+          ./authentik.nix
+          {
+            system.stateVersion = "24.11";
+            services.hanix.hanixapp.authentik = {
+              enabled = true;
+              package = package;
+              databaseHost = "192.0.2.10";
+              databasePasswordFile = "/run/secrets/postgresql";
+              secretKeyFile = "/run/secrets/authentik";
+              bootstrapEmailFile = "/run/secrets/email";
+              bootstrapPasswordFile = "/run/secrets/password";
+              storage = [ "/srv/hanix/apps/authentik" ];
+            };
+          }
+        ];
+      };
     in {
       packages.${system}.default = package;
       nixosModules.default = ./authentik.nix;
@@ -34,7 +62,10 @@
       checks.${system}.application = pkgs.runCommand "hanix-authentik-contract" { } ''
         test -x ${package}/bin/ak
         test '${package.version}' = 2025.12.6
-        test -f ${./authentik.nix}
+        test '${testSystem.config.systemd.services.authentik-migrate.serviceConfig.Type}' = oneshot
+        test '${toString testSystem.config.systemd.services.authentik-migrate.serviceConfig.RemainAfterExit}' = 1
+        test '${toString (builtins.length testSystem.config.systemd.services.authentik-migrate.wantedBy)}' = 0
+        test '${toString (builtins.length testSystem.config.systemd.services.authentik-server.wantedBy)}' = 0
         touch "$out"
       '';
     };

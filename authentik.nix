@@ -84,6 +84,7 @@ in {
       wants = [ "network-online.target" ];
       serviceConfig = {
         Type = "oneshot";
+        RemainAfterExit = true;
         User = "authentik";
         Group = "authentik";
         WorkingDirectory = cfg.dataPath;
