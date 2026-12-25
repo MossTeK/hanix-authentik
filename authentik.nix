@@ -45,6 +45,7 @@ in {
     systemd.tmpfiles.rules = [
       "d ${cfg.dataPath} 0750 authentik authentik -"
       "d ${cfg.dataPath}/media 0750 authentik authentik -"
+      "d ${cfg.dataPath}/certs 0750 authentik authentik -"
       "d /run/authentik 0700 root root -"
     ];
 
@@ -71,6 +72,7 @@ in {
           printf 'AUTHENTIK_REDIS__HOST=127.0.0.1\n'
           printf 'AUTHENTIK_SECRET_KEY=%s\n' "$key"
           printf 'AUTHENTIK_LISTEN__HTTP=0.0.0.0:9000\n'
+          printf 'AUTHENTIK_CERT_DISCOVERY_DIR=%s/certs\n' ${lib.escapeShellArg cfg.dataPath}
           printf 'AUTHENTIK_STORAGE__MEDIA__BACKEND=file\n'
           printf 'AUTHENTIK_STORAGE__MEDIA__ROOT=%s/media\n' ${lib.escapeShellArg cfg.dataPath}
         } > ${runtimeEnv}

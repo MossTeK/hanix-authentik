@@ -66,6 +66,8 @@
         test '${toString testSystem.config.systemd.services.authentik-migrate.serviceConfig.RemainAfterExit}' = 1
         test '${toString (builtins.length testSystem.config.systemd.services.authentik-migrate.wantedBy)}' = 0
         test '${toString (builtins.length testSystem.config.systemd.services.authentik-server.wantedBy)}' = 0
+        test '${toString (builtins.elem "d /srv/hanix/apps/authentik/certs 0750 authentik authentik -" testSystem.config.systemd.tmpfiles.rules)}' = 1
+        test '${toString (pkgs.lib.hasInfix "AUTHENTIK_CERT_DISCOVERY_DIR=%s/certs" testSystem.config.systemd.services.authentik-env.script)}' = 1
         touch "$out"
       '';
     };
