@@ -43,6 +43,9 @@
         schemaVersion = 1;
         appId = "hanix.authentik";
         instanceId = "authentik";
+        title = "Authentik";
+        description = "Identity and single sign-on for HaNix.";
+        sourceRevision = if self ? rev then self.rev else if self ? dirtyRev then self.dirtyRev else "uncommitted";
         version = package.version;
         systems = [ system ];
         capabilities = { web = true; sso = true; storage = true; vip = true; };
