@@ -1,0 +1,16 @@
+{
+  "appIcons": [
+    {
+      "id": "authentik",
+      "name": "Authentik",
+      "source": "https://github.com/simple-icons/simple-icons/blob/develop/icons/authentik.svg",
+      "upstream": "https://github.com/goauthentik/authentik/blob/2c64f72ebc57dad9789c1fb799dd7cd39003d043/web/icons/icon.svg",
+      "blob_sha": "c1b3eb86397c967e9716a036b9a025c4c563fa68",
+      "license": {
+        "type": "Not specified in source metadata; check upstream"
+      },
+      "brand_guidelines": null,
+      "modification": "SVG path retained; root fill set to brand color or contrast-neutral fill."
+    }
+  ]
+}

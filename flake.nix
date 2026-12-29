@@ -8,6 +8,12 @@
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
       package = pkgs.authentik;
+      iconPackage = pkgs.runCommand "hanix-authentik-icon" { } ''
+        install -Dm444 ${./assets/hanix-app.svg} "$out/share/hanix/icon.svg"
+      '';
+      lightIconPackage = pkgs.runCommand "hanix-authentik-light-icon" { } ''
+        install -Dm444 ${./assets/hanix-app-light.svg} "$out/share/hanix/icon.svg"
+      '';
       testSystem = nixpkgs.lib.nixosSystem {
         inherit system;
         modules = [
@@ -37,12 +43,19 @@
         ];
       };
     in {
-      packages.${system}.default = package;
+      packages.${system} = { default = package; hanixIcon = iconPackage; hanixIconLight = lightIconPackage; };
       nixosModules.default = ./authentik.nix;
       hanixApps.authentik = {
         schemaVersion = 1;
         appId = "hanix.authentik";
         instanceId = "authentik";
+        title = "Authentik";
+        description = "Identity and single sign-on for HaNix.";
+        icon = "/assets/apps/authentik.svg";
+        lightIcon = "/assets/apps/light/authentik.svg";
+        iconAsset = iconPackage;
+        lightIconAsset = lightIconPackage;
+        sourceRevision = if self ? rev then self.rev else if self ? dirtyRev then self.dirtyRev else "uncommitted";
         version = package.version;
         systems = [ system ];
         capabilities = { web = true; sso = true; storage = true; vip = true; };
@@ -61,6 +74,8 @@
       };
       checks.${system}.application = pkgs.runCommand "hanix-authentik-contract" { } ''
         test -x ${package}/bin/ak
+        test -s ${iconPackage}/share/hanix/icon.svg
+        test -s ${lightIconPackage}/share/hanix/icon.svg
         test '${package.version}' = 2025.12.6
         test '${testSystem.config.systemd.services.authentik-migrate.serviceConfig.Type}' = oneshot
         test '${toString testSystem.config.systemd.services.authentik-migrate.serviceConfig.RemainAfterExit}' = 1
